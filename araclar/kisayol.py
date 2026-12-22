@@ -8,12 +8,22 @@ Kullanım: kisayol.py [bagla|kaldir|durum]
 
 import sys
 
-from PyQt5.QtCore import QCoreApplication, QMetaType
+from PyQt5.QtCore import QCoreApplication, QMetaType, QVariant
 from PyQt5.QtDBus import QDBusArgument, QDBusConnection, QDBusInterface
 
 CTRL, SHIFT, ESC = 0x04000000, 0x02000000, 0x01000000
 TUS = CTRL | SHIFT | ESC
 EYLEM = ["gorev-yoneticisi.desktop", "_launch", "Görev Yöneticisi", "Görev Yöneticisi"]
+
+# KGlobalAccel bayrakları: SetPresent (2) kısayolu klavyeden dinlenir hâle getirir,
+# NoAutoloading (4) kayıtlı değer yerine verilen tuşu kullanır.
+SET_PRESENT, NO_AUTOLOADING = 2, 4
+
+
+def bayrak(deger):
+    v = QVariant(deger)
+    v.convert(QMetaType.UInt)
+    return v
 
 
 def tus_listesi(tuslar):
@@ -52,16 +62,24 @@ def main():
         if r.errorMessage():
             print("Kayıt hatası:", r.errorMessage())
             return 1
-        r = i.call("setForeignShortcut", metin_listesi(EYLEM), tus_listesi([TUS]))
+        # setForeignShortcut yalnızca ayarı kaydeder; kısayolu etkinleştirmez.
+        r = i.call("setShortcut", metin_listesi(EYLEM), tus_listesi([TUS]),
+                   bayrak(SET_PRESENT | NO_AUTOLOADING))
         if r.errorMessage():
             print("Kısayol atama hatası:", r.errorMessage())
             return 1
         print("Ctrl+Shift+Esc → Görev Yöneticisi olarak ayarlandı.")
     elif komut == "kaldir":
-        i.call("setForeignShortcut", metin_listesi(EYLEM), tus_listesi([]))
+        i.call("setShortcut", metin_listesi(EYLEM), tus_listesi([]), bayrak(NO_AUTOLOADING))
         i.call("unregister", EYLEM[0], EYLEM[1])
         print("Kısayol kaldırıldı.")
 
+    if komut == "bagla":
+        bilesen = QDBusInterface("org.kde.kglobalaccel", "/component/gorev_yoneticisi_desktop",
+                                 "org.kde.kglobalaccel.Component", QDBusConnection.sessionBus())
+        etkin = bilesen.call("isActive").arguments()
+        if not (etkin and etkin[0]):
+            print("Uyarı: kısayol kaydedildi ancak etkin görünmüyor; oturumu kapatıp açın.")
     sahip = i.call("action", TUS).arguments()
     print("Ctrl+Shift+Esc şu an:", sahip[0][2] + " / " + sahip[0][3]
           if sahip and sahip[0] else "atanmamış")
