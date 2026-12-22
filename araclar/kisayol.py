@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve ATIF.md dosyalarına bakın.
 """KDE Plasma'da Ctrl+Shift+Esc kısayolunu Görev Yöneticisi'ne bağlar veya kaldırır.
 
 Kullanım: kisayol.py [bagla|kaldir|durum]

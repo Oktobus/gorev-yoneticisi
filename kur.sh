@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Telif © 2026 Oktobus
 # Görev Yöneticisi'ni kullanıcı için kurar ve Ctrl+Shift+Esc kısayolunu bağlar.
 # Kaldırmak için: ./kur.sh --kaldir
 set -e
@@ -30,7 +32,7 @@ Name=Görev Yöneticisi
 GenericName=Görev Yöneticisi
 Comment=İşlemleri ve sistem performansını izleyin
 Exec="$DIZIN/gorev-yoneticisi"
-Icon=utilities-system-monitor
+Icon=$DIZIN/assets/gorev-yoneticisi.svg
 Terminal=false
 Categories=System;Monitor;
 Keywords=görev;işlem;cpu;bellek;gpu;performans;task;manager;

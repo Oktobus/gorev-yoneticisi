@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve ATIF.md dosyalarına bakın.
 """Performans sayfası: sol tarafta kaynak listesi, sağda ayrıntılı grafikler."""
 
 import math
@@ -229,9 +231,12 @@ class CekirdekIzgara(QWidget):
         izgara = QGridLayout(self)
         izgara.setContentsMargins(0, 0, 0, 0)
         izgara.setSpacing(4)
-        sutun = max(1, math.ceil(math.sqrt(adet * 1.6)))
-        while adet % sutun and sutun < adet and (adet % (sutun + 1) == 0):
-            sutun += 1
+        # Satırlar dolu olsun diye hedef genişliğe en yakın böleni seç (16 -> 4x4)
+        hedef = math.sqrt(adet * 1.6)
+        bolenler = [b for b in range(1, adet + 1) if adet % b == 0 and b * b >= adet]
+        sutun = min(bolenler, key=lambda b: abs(b - hedef)) if bolenler else adet
+        if adet > 3 and sutun == adet:  # asal sayılar için
+            sutun = math.ceil(hedef)
         self.grafikler = []
         for i in range(adet):
             g = Grafik("cpu", 1, 100.0)

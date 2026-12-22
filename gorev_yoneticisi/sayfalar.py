@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve ATIF.md dosyalarına bakın.
 """Başlangıç uygulamaları, Hizmetler ve Ayarlar sayfaları."""
 
 import configparser
@@ -10,6 +12,7 @@ from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QHeaderView,
                              QLabel, QMenu, QVBoxLayout, QWidget)
 
+from . import __version__
 from .grafik import islem_simgesi
 from .islemler import SAYI, SayfaBasligi, agac_olustur, Oge, ISLEM
 from .tema import tema
@@ -439,7 +442,12 @@ class AyarlarSayfasi(QWidget):
 
         govde.addSpacing(10)
         govde.addWidget(QLabel("<b>Hakkında</b>"))
-        hakkinda = QLabel("Görev Yöneticisi 1.0 — Telif © 2026 Oktobus")
+        hakkinda = QLabel(
+            f"Görev Yöneticisi {__version__} — Telif © 2026 Oktobus<br>"
+            "GNU GPL v3 ya da sonrası ile lisanslanmıştır. "
+            '<a href="https://github.com/Oktobus/gorev-yoneticisi">'
+            "github.com/Oktobus/gorev-yoneticisi</a>")
+        hakkinda.setOpenExternalLinks(True)
         hakkinda.setObjectName("ikincil")
         govde.addWidget(hakkinda)
         govde.addStretch()
