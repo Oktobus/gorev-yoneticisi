@@ -6,6 +6,7 @@
 Kullanım: kisayol.py [bagla|kaldir|durum]
 """
 
+import subprocess
 import sys
 
 from PyQt5.QtCore import QCoreApplication, QMetaType, QVariant
@@ -44,6 +45,22 @@ def metin_listesi(liste):
     return arg
 
 
+def sag_tus_uyarisi():
+    """Sağ Ctrl + sağ Shift düzen değiştirmeye atanmışsa kısayol sağ tuşlarla çalışmaz."""
+    try:
+        cikti = subprocess.run(["setxkbmap", "-query"], capture_output=True, text=True,
+                               timeout=2).stdout
+    except (OSError, subprocess.SubprocessError):
+        return
+    secenekler = next((satir.split(":", 1)[1].strip() for satir in cikti.splitlines()
+                       if satir.startswith("options:")), "")
+    if "grp:rctrl_rshift_toggle" in secenekler.split(","):
+        print("Uyarı: klavyede sağ Ctrl + sağ Shift düzen değiştirmeye atanmış "
+              "(grp:rctrl_rshift_toggle);\n"
+              "  kısayol bu yüzden sağdaki tuşlarla çalışmaz. Sistem Ayarları → Giriş "
+              "Aygıtları → Klavye → Gelişmiş bölümünden bu seçeneği kaldırın.")
+
+
 def main():
     QCoreApplication(sys.argv)
     komut = sys.argv[1] if len(sys.argv) > 1 else "durum"
@@ -80,6 +97,7 @@ def main():
         etkin = bilesen.call("isActive").arguments()
         if not (etkin and etkin[0]):
             print("Uyarı: kısayol kaydedildi ancak etkin görünmüyor; oturumu kapatıp açın.")
+    sag_tus_uyarisi()
     sahip = i.call("action", TUS).arguments()
     print("Ctrl+Shift+Esc şu an:", sahip[0][2] + " / " + sahip[0][3]
           if sahip and sahip[0] else "atanmamış")

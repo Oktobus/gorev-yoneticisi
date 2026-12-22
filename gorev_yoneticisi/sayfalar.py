@@ -439,6 +439,13 @@ class AyarlarSayfasi(QWidget):
         govde.addWidget(self._kart("Kullanımda küçült",
                                    "\"Yeni görev çalıştır\" ile görev başlatınca pencereyi küçült",
                                    self.kucult))
+        self.arka_plan = QCheckBox("Arka planda çalışmaya devam et")
+        self.arka_plan.setChecked(ayarlar.value("arka_plan", "true") == "true")
+        self.arka_plan.toggled.connect(
+            lambda v: ayarlar.setValue("arka_plan", "true" if v else "false"))
+        govde.addWidget(self._kart("Kapatınca arka planda kal",
+                                   "Pencere kapatılınca gizlenir, sonraki açılış anında olur "
+                                   "(tamamen çıkmak için Ctrl+Q)", self.arka_plan))
 
         govde.addSpacing(10)
         govde.addWidget(QLabel("<b>Hakkında</b>"))

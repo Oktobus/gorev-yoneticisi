@@ -5,8 +5,26 @@ Sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+
+- <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> aç/kapat tuşu oldu: pencere öndeyse gizlenir,
+  gizliyse ya da arkadaysa öne gelir.
+- Kapatınca arka planda kalma (varsayılan açık, Ayarlar'dan kapatılabilir) ve tamamen çıkmak
+  için <kbd>Ctrl</kbd>+<kbd>Q</kbd>.
+- `--arka-plan` ve `--goster` seçenekleri; `kur.sh` oturum açılışında uygulamayı arka planda
+  başlatır (`--otobaslatma-yok` ile kapatılabilir).
+- `kur.sh`, sağ Ctrl + sağ Shift düzen değiştirmeye atanmışsa uyarı verir.
+
+### Düzeltilenler
+
+- Kısayol betiği kısayolu yalnızca kaydetmekle kalmayıp etkinleştiriyor.
+- Tek örnek iletisi, istemci yazıp hemen çıktığında kaybolabiliyordu.
+
 ### Değiştirilenler
 
+- Uygulama çalışırken başlatıcı PyQt5 yüklemeden yalnızca yerel sokete ileti gönderir;
+  pencere yaklaşık 10–40 ms içinde açılır ya da gizlenir.
+- Menü kaydında `StartupNotify` kapatıldı; gizleme sırasında imleçte bekleme animasyonu çıkmaz.
 - Ek lisans şartları `ATIF.md` dosyasından `NOTICE` dosyasına taşındı; GPLv3 madde 7(c)
   kapsamında değişiklik belirtme şartı eklendi.
 - README bölüm düzeni yeniden yazıldı; sınırlamalar ve ekran görüntülerinin alındığı

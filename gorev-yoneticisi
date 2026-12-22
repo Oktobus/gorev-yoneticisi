@@ -1,12 +1,38 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Telif © 2026 Oktobus — ayrıntılar için LICENSE ve NOTICE dosyalarına bakın.
-"""Görev Yöneticisi başlatıcısı."""
+"""Görev Yöneticisi başlatıcısı.
+
+Uygulama zaten çalışıyorsa PyQt5 yüklenmeden yalnızca yerel sokete "gecis" iletisi
+gönderilir: pencere gizliyse açılır, öndeyse gizlenir. Böylece Ctrl+Shift+Esc anında
+tepki verir.
+"""
 import os
+import socket
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+SOKET = os.path.join(os.environ.get("TMPDIR") or "/tmp", f"gorev-yoneticisi-{os.getuid()}")
+SECENEKLER = {"--arka-plan": b"", "--goster": b"goster"}
 
-from gorev_yoneticisi.ana import calistir  # noqa: E402
 
-sys.exit(calistir())
+def var_olana_ilet():
+    argumanlar = sys.argv[1:]
+    if any(a not in SECENEKLER for a in argumanlar):
+        return False
+    ileti = SECENEKLER[argumanlar[0]] if argumanlar else b"gecis"
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(0.5)
+            s.connect(SOKET)
+            s.sendall(ileti)
+        return True
+    except OSError:
+        return False
+
+
+if __name__ == "__main__":
+    if var_olana_ilet():
+        sys.exit(0)
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    from gorev_yoneticisi.ana import calistir  # noqa: E402
+    sys.exit(calistir())
