@@ -1,0 +1,78 @@
+Görev Yöneticisi
+Copyright (c) 2026 Oktobus
+Kaynak / Source: https://github.com/Oktobus/gorev-yoneticisi
+
+=====================================================================
+LİSANS — GNU Genel Kamu Lisansı v3 (GPL-3.0-or-later)
+=====================================================================
+
+Bu yazılım, LICENSE dosyasındaki GNU GPL v3 (veya tercihinize göre daha
+sonraki bir sürüm) koşullarıyla dağıtılır. Bu lisans uyarınca herkes
+yazılımı kişisel veya ticari amaçla özgürce kullanabilir, değiştirebilir
+ve dağıtabilir. Şartlar şunlardır:
+
+ 1. KAYNAK GÖSTERME — Yazılımı veya bir türevini yayınlayan ya da
+    dağıtan herkes, yukarıdaki telif hakkı bildirimini ve bu NOTICE
+    dosyasını korumalı, projenin özgün yazarına ve kaynak deposuna
+    açıkça atıf yapmalıdır.
+
+ 2. AÇIK KAYNAK — Yazılımı değiştiren ve dağıtan herkes, türev işin TAM
+    kaynak kodunu aynı lisansla (GPL-3.0-or-later) sunmalıdır.
+
+ 3. DEĞİŞİKLİK BELİRTME — Değiştirilmiş sürümler, özgün sürümden farklı
+    olduğunu makul bir biçimde belirtmeli; özgün yazarın onayladığı
+    izlenimi verilmemelidir.
+
+Bu yazılımı değiştirmeden veya yalnızca kendi kullanımınız için
+değiştirerek çalıştırmanız herhangi bir yayın yükümlülüğü doğurmaz.
+
+---------------------------------------------------------------------
+GPL-3.0 BÖLÜM 7 UYARINCA EK ŞARTLAR / ADDITIONAL TERMS (SECTION 7)
+---------------------------------------------------------------------
+
+In accordance with section 7 of the GNU GPL v3, the following additional
+terms apply to this Program:
+
+ (b) Anyone who conveys this Program or a modified version of it must
+     preserve the copyright notice above and this NOTICE file, and must
+     give appropriate credit to the original author and link to the
+     original source repository in the documentation or legal notices
+     shipped with the work (for example in the README, in the NOTICE
+     file itself, or in the program's "About" section if it has one).
+
+ (c) Modified versions must be marked in reasonable ways as different
+     from the original version, and must not be presented as the
+     original work or as endorsed by the original author.
+
+---------------------------------------------------------------------
+BAĞIMLILIKLAR / DEPENDENCIES
+---------------------------------------------------------------------
+
+Depoda üçüncü taraf kaynak kodu bulunmaz. Uygulama çalışırken sistemde
+kurulu olan aşağıdaki bileşenleri kullanır; bunlar depoya dahil
+edilmemiştir ve kendi lisans koşullarına tabidir:
+
+  PyQt5 — https://www.riverbankcomputing.com/software/pyqt/
+  Qt 5  — https://www.qt.io
+
+(No third-party source code is included in this repository. The
+components above are used from the system at run time and are subject
+to their own licenses.)
+
+---------------------------------------------------------------------
+GÖRSELLER VE TİCARİ MARKALAR / IMAGES AND TRADEMARKS
+---------------------------------------------------------------------
+
+Uygulama simgesi (assets/gorev-yoneticisi.svg) ve arayüzdeki gezinti
+simgeleri bu proje için çizilmiştir. docs/ klasöründeki ekran
+görüntülerinde görünen uygulama simgeleri, görüntülerin alındığı
+sistemin simge temasından gelir ve ilgili sahiplerine aittir.
+
+Bu proje Microsoft ile bağlantılı değildir ve Microsoft tarafından
+desteklenmez. Windows ve Windows 11, Microsoft Corporation'ın ticari
+markalarıdır; yalnızca arayüzün esinlendiği tasarımı belirtmek için
+anılmıştır.
+
+(This project is not affiliated with or endorsed by Microsoft. Windows
+and Windows 11 are trademarks of Microsoft Corporation and are mentioned
+only to describe the design that inspired the interface.)

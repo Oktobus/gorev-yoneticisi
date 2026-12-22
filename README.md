@@ -1,139 +1,101 @@
-<div align="center">
+<p align="center">
+  <img src="assets/gorev-yoneticisi.svg" alt="Görev Yöneticisi simgesi" width="96">
+</p>
 
-<img src="assets/gorev-yoneticisi.svg" width="96" alt="Görev Yöneticisi simgesi">
+<h1 align="center">Görev Yöneticisi</h1>
 
-# Görev Yöneticisi
+<p align="center">Linux için, Windows 11 Görev Yöneticisi düzeninde bir işlem ve sistem kaynağı izleme uygulaması.</p>
 
-**Linux için Windows 11 tarzı görev yöneticisi.**
-CPU, bellek, disk, ağ ve GPU kullanımını canlı grafiklerle tek pencerede izleyin.
-<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> ile açılır.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-GPL--3.0--or--later-blue" alt="Lisans: GPL-3.0-or-later"></a>
+</p>
 
-[![Sürüm](https://img.shields.io/badge/sürüm-1.0.0-2b9ae0?style=flat-square)](CHANGELOG.md)
-[![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-4da60c?style=flat-square)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![PyQt5](https://img.shields.io/badge/arayüz-PyQt5-41cd52?style=flat-square&logo=qt&logoColor=white)](https://www.riverbankcomputing.com/software/pyqt/)
-[![Platform](https://img.shields.io/badge/platform-Linux-fcc624?style=flat-square&logo=linux&logoColor=black)](#uyumluluk)
-[![KDE Plasma](https://img.shields.io/badge/KDE-Plasma-1d99f3?style=flat-square&logo=kde&logoColor=white)](https://kde.org/plasma-desktop/)
+<p align="center">
+  <img src="docs/tanitim.png" alt="Görev Yöneticisi işlemler ve CPU ekranları" width="100%">
+</p>
 
-<img src="docs/tanitim.png" alt="Görev Yöneticisi tanıtım görseli" width="100%">
+## Genel bakış
 
-[Özellikler](#özellikler) •
-[Ekran görüntüleri](#ekran-görüntüleri) •
-[Kurulum](#kurulum) •
-[Kullanım](#kullanım) •
-[Nasıl çalışır](#nasıl-çalışır) •
-[Katkı](#katkı)
+Görev Yöneticisi, çalışan işlemleri ve CPU, bellek, disk, ağ ve GPU kullanımını gösteren bir masaüstü uygulamasıdır. Arayüz, Windows 11 Görev Yöneticisi'nin düzenini örnek alır: solda gezinti çubuğu, sağda işlem listesi veya kaynak grafikleri bulunur.
 
-</div>
+Python ve PyQt5 ile yazılmıştır. Veriler doğrudan Linux çekirdeğinin sunduğu `/proc` ve `/sys` dosyalarından okunur; ek bir servis veya arka plan programı çalıştırılmaz. Uygulamayı çalıştırmak için root yetkisi gerekmez.
 
----
-
-## Neden?
-
-Linux'taki sistem izleyiciler güçlü ama Windows'tan gelen biri için alışılmadık
-görünüyor. Bu proje, Windows 11 Görev Yöneticisi'nin tanıdık düzenini (sol gezinti
-çubuğu, kaydırmalı grafikler, ısı renkli işlem listesi) Linux masaüstüne getiriyor.
-Kurulumu tek komut, root yetkisi gerektirmiyor ve PyQt5 dışında bağımlılığı yok.
+`kur.sh` betiği uygulamayı kullanıcının uygulama menüsüne ekler ve KDE Plasma'da <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> kısayolunu uygulamaya bağlar. Arayüz Türkçedir.
 
 ## Özellikler
 
-<table>
-<tr>
-<td width="50%" valign="top">
+### İşlemler
 
-### 📋 İşlemler
-- Uygulamalar ve arka plan işlemleri ayrı gruplarda
-- Uygulama adları ve simgeleri masaüstü kayıtlarından
-- CPU, bellek ve disk sütunlarında **ısı renklendirme**
-- Başlıkta toplam kullanım yüzdeleri
-- Görevi sonlandır, zorla sonlandır, askıya al, sürdür
-- Ada, PID'ye veya pencere başlığına göre anlık arama
+- İşlemler "Uygulamalar" (penceresi olanlar) ve "Arka plan işlemleri" olarak iki grupta listelenir. Aynı programa ait işlemler tek satırda toplanır ve açılarak tek tek görülebilir.
+- Uygulama adları ve simgeleri sistemdeki `.desktop` kayıtlarından alınır.
+- CPU, bellek ve disk sütunları değere göre renklendirilir. Sütun başlıklarında sistem genelindeki toplam kullanım yüzdesi gösterilir.
+- Sağ tık menüsünden görevi sonlandırma, zorla sonlandırma, askıya alma, sürdürme ve dosya konumunu açma işlemleri yapılabilir.
+- Arama kutusu ada, PID'ye ve pencere başlığına göre filtreler.
 
-</td>
-<td width="50%" valign="top">
+### Performans
 
-### 📈 Performans
-- **CPU**: genel ve mantıksal işlemci başına grafikler, hız, sıcaklık, önbellekler
-- **Bellek**: kullanım grafiği, bellek bileşimi çubuğu, takas alanı
-- **Disk**: etkin süre, okuma/yazma hızı, yanıt süresi
-- **Ağ**: Wi-Fi ve Ethernet, gönderme/alma, SSID, IP, sinyal gücü
-- **GPU**: kullanım, ayrılmış ve paylaşılan bellek, sıcaklık, saat hızı, güç
+- **CPU:** kullanım grafiği, mantıksal işlemci başına grafikler, ortalama hız, işlem, iş parçacığı ve tanıtıcı sayıları, çalışma süresi, önbellek boyutları, sıcaklık.
+- **Bellek:** kullanım grafiği, bellek bileşimi çubuğu, kullanılabilir, önbellek, paylaşılan ve takas alanı değerleri.
+- **Disk:** fiziksel disk başına etkin süre ve aktarım hızı grafikleri, okuma ve yazma hızı, ortalama yanıt süresi, kapasite ve bağlama noktaları.
+- **Ağ:** fiziksel ağ bağdaştırıcısı başına gönderme ve alma grafiği; Wi-Fi için SSID, sinyal gücü ve bağlantı hızı; IPv4 ve IPv6 adresleri.
+- **GPU:** kullanım, ayrılmış ve paylaşılan GPU belleği grafikleri, sıcaklık, saat hızı ve güç tüketimi.
 
-</td>
-</tr>
-<tr>
-<td valign="top">
+Grafikler son 60 saniyeyi gösterir. Performans verileri, sayfa açık olmasa da arka planda toplanmaya devam eder.
 
-### ⚙️ Sistem
-- **Başlangıç uygulamaları**: tek tıkla etkinleştir / devre dışı bırak
-- **Ayrıntılar**: tüm işlemler, öncelik ayarlama, işlem ağacını sonlandırma
-- **Hizmetler**: systemd ve SysVinit hizmetlerini başlat, durdur, yeniden başlat
+### Diğer sayfalar
 
-</td>
-<td valign="top">
+- **Başlangıç uygulamaları:** `~/.config/autostart` ve `/etc/xdg/autostart` içindeki girdileri listeler; girdiler etkinleştirilebilir veya devre dışı bırakılabilir. Değişiklik yalnızca kullanıcının kendi `autostart` klasörüne yazılır.
+- **Ayrıntılar:** tüm işlemlerin düz listesi; kullanıcı adı, iş parçacığı sayısı ve komut satırı sütunları. Sağ tık menüsünden öncelik ayarlanabilir ve işlem ağacı sonlandırılabilir.
+- **Hizmetler:** systemd veya SysVinit hizmetlerini listeler; hizmetler başlatılabilir, durdurulabilir veya yeniden başlatılabilir.
+- **Ayarlar:** koyu veya açık tema, güncelleme hızı (0,5 sn, 1 sn, 4 sn veya duraklatılmış), varsayılan başlangıç sayfası, her zaman üstte.
 
-### 🎨 Deneyim
-- Koyu ve açık tema
-- Ayarlanabilir güncelleme hızı (0,5 sn – 4 sn ya da duraklatılmış)
-- Her zaman üstte, varsayılan başlangıç sayfası
-- Tek örnek: zaten açıksa pencere öne gelir
-- Tamamen Türkçe arayüz
-
-</td>
-</tr>
-</table>
+Uygulama zaten açıksa yeniden başlatıldığında yeni bir pencere açılmaz; mevcut pencere öne getirilir.
 
 ## Ekran görüntüleri
 
-<table>
-<tr>
-<td align="center"><img src="docs/ekran-goruntuleri/islemler-koyu.png" alt="İşlemler sayfası"><br><sub><b>İşlemler</b>: gruplu liste ve ısı renklendirme</sub></td>
-<td align="center"><img src="docs/ekran-goruntuleri/performans-cpu-koyu.png" alt="CPU performansı"><br><sub><b>CPU</b>: kullanım, hız ve işlemci bilgileri</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/ekran-goruntuleri/performans-cekirdekler-koyu.png" alt="Mantıksal işlemciler"><br><sub><b>Mantıksal işlemciler</b>: çekirdek başına grafikler</sub></td>
-<td align="center"><img src="docs/ekran-goruntuleri/performans-gpu-koyu.png" alt="GPU performansı"><br><sub><b>GPU</b>: kullanım ve GPU belleği</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/ekran-goruntuleri/performans-bellek-koyu.png" alt="Bellek performansı"><br><sub><b>Bellek</b>: kullanım ve bellek bileşimi</sub></td>
-<td align="center"><img src="docs/ekran-goruntuleri/performans-ag-koyu.png" alt="Ağ performansı"><br><sub><b>Wi-Fi</b>: gönderme ve alma hızı</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/ekran-goruntuleri/performans-disk-koyu.png" alt="Disk performansı"><br><sub><b>Disk</b>: etkin süre ve aktarım hızı</sub></td>
-<td align="center"><img src="docs/ekran-goruntuleri/hizmetler-koyu.png" alt="Hizmetler sayfası"><br><sub><b>Hizmetler</b>: systemd / SysVinit</sub></td>
-</tr>
-</table>
-
-<details>
-<summary><b>☀️ Açık tema ve ayarlar</b></summary>
-<br>
+Görüntüler Debian 12, KDE Plasma 5.27 (X11), AMD Ryzen 7 5700U ve tümleşik AMD Radeon grafik birimi olan bir bilgisayarda, 1200×780 boyutundaki pencerede alınmıştır. Wi-Fi ağ adı, IP adresleri, kullanıcı adı ve pencere başlıkları görüntüler alınmadan önce `araclar/ekran_goruntusu.py` betiği tarafından değiştirilmiştir.
 
 <table>
 <tr>
-<td align="center"><img src="docs/ekran-goruntuleri/islemler-acik.png" alt="İşlemler, açık tema"><br><sub>İşlemler</sub></td>
-<td align="center"><img src="docs/ekran-goruntuleri/performans-cpu-acik.png" alt="CPU, açık tema"><br><sub>CPU</sub></td>
+<td width="50%" valign="top"><b>İşlemler</b><br><img src="docs/ekran-goruntuleri/islemler-koyu.png" alt="İşlemler" width="100%"><br><sub>Gruplanmış işlem listesi ve renklendirilmiş kullanım sütunları</sub></td>
+<td width="50%" valign="top"><b>Performans · CPU</b><br><img src="docs/ekran-goruntuleri/performans-cpu-koyu.png" alt="Performans · CPU" width="100%"><br><sub>Kullanım grafiği ve işlemci bilgileri</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/ekran-goruntuleri/performans-gpu-acik.png" alt="GPU, açık tema"><br><sub>GPU</sub></td>
-<td align="center"><img src="docs/ekran-goruntuleri/ayarlar-koyu.png" alt="Ayarlar"><br><sub>Ayarlar</sub></td>
+<td width="50%" valign="top"><b>Performans · Mantıksal işlemciler</b><br><img src="docs/ekran-goruntuleri/performans-cekirdekler-koyu.png" alt="Performans · Mantıksal işlemciler" width="100%"><br><sub>Mantıksal işlemci başına kullanım grafikleri</sub></td>
+<td width="50%" valign="top"><b>Performans · GPU</b><br><img src="docs/ekran-goruntuleri/performans-gpu-koyu.png" alt="Performans · GPU" width="100%"><br><sub>Kullanım, ayrılmış ve paylaşılan GPU belleği</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Performans · Bellek</b><br><img src="docs/ekran-goruntuleri/performans-bellek-koyu.png" alt="Performans · Bellek" width="100%"><br><sub>Bellek kullanımı ve bellek bileşimi</sub></td>
+<td width="50%" valign="top"><b>Performans · Wi-Fi</b><br><img src="docs/ekran-goruntuleri/performans-ag-koyu.png" alt="Performans · Wi-Fi" width="100%"><br><sub>Gönderme ve alma hızı, bağlantı bilgileri</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Performans · Disk</b><br><img src="docs/ekran-goruntuleri/performans-disk-koyu.png" alt="Performans · Disk" width="100%"><br><sub>Etkin süre ve disk aktarım hızı</sub></td>
+<td width="50%" valign="top"><b>Hizmetler</b><br><img src="docs/ekran-goruntuleri/hizmetler-koyu.png" alt="Hizmetler" width="100%"><br><sub>SysVinit hizmet listesi</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>İşlemler · Açık tema</b><br><img src="docs/ekran-goruntuleri/islemler-acik.png" alt="İşlemler · Açık tema" width="100%"><br><sub>Açık temada işlem listesi</sub></td>
+<td width="50%" valign="top"><b>Performans · CPU · Açık tema</b><br><img src="docs/ekran-goruntuleri/performans-cpu-acik.png" alt="Performans · CPU · Açık tema" width="100%"><br><sub>Açık temada CPU sayfası</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Performans · GPU · Açık tema</b><br><img src="docs/ekran-goruntuleri/performans-gpu-acik.png" alt="Performans · GPU · Açık tema" width="100%"><br><sub>Açık temada GPU sayfası</sub></td>
+<td width="50%" valign="top"><b>Ayarlar</b><br><img src="docs/ekran-goruntuleri/ayarlar-koyu.png" alt="Ayarlar" width="100%"><br><sub>Tema, güncelleme hızı ve pencere seçenekleri</sub></td>
 </tr>
 </table>
 
-</details>
-
-## Kurulum
+## Kurulum ve kullanım
 
 ### Gereksinimler
 
-| Paket | Gerekli mi? | Ne için |
+| Bileşen | Durum | Kullanım amacı |
 | --- | --- | --- |
-| Python 3.9+ | Evet | Uygulamanın kendisi |
-| `python3-pyqt5` | Evet | Arayüz |
-| `wmctrl` | Önerilir | Pencereli uygulamaları "Uygulamalar" grubunda göstermek |
-| `iw`, `wireless-tools` | İsteğe bağlı | Wi-Fi SSID'si ve bağlantı hızı |
+| Python 3.9 veya üstü | Gerekli | Uygulama (Python 3.11 ile denenmiştir) |
+| PyQt5 (`python3-pyqt5`) | Gerekli | Arayüz |
+| `wmctrl` | İsteğe bağlı | Penceresi olan işlemleri "Uygulamalar" grubunda göstermek |
+| `iw`, `wireless-tools` (`iwgetid`) | İsteğe bağlı | Wi-Fi ağ adı ve bağlantı hızı |
 | `nvidia-smi` | İsteğe bağlı | NVIDIA GPU verileri |
+| `pkexec` | İsteğe bağlı | Başka kullanıcılara ait işlemleri sonlandırmak, SysVinit hizmetlerini yönetmek |
 
-Debian / Ubuntu için:
+Debian ve Ubuntu için:
 
 ```bash
 sudo apt install python3-pyqt5 wmctrl iw wireless-tools
@@ -147,8 +109,12 @@ cd gorev-yoneticisi
 ./kur.sh
 ```
 
-`kur.sh` uygulamayı menüye ekler ve KDE Plasma'da <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd>
-kısayolunu Görev Yöneticisi'ne bağlar. Root yetkisi istemez; her şey kullanıcı dizinine kurulur.
+`kur.sh` şunları yapar:
+
+1. `~/.local/share/applications/gorev-yoneticisi.desktop` dosyasını oluşturur; uygulama menüde görünür.
+2. KDE'nin kısayol servisine (`kglobalaccel`) D-Bus üzerinden bağlanır ve <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> kısayolunu bu menü kaydına atar.
+
+Betik root yetkisi istemez ve kullanıcı dizini dışında bir dosyaya yazmaz. Uygulama depo klasöründen çalıştığı için klasör taşınırsa `./kur.sh` yeniden çalıştırılmalıdır.
 
 ### Kaldırma
 
@@ -156,127 +122,122 @@ kısayolunu Görev Yöneticisi'ne bağlar. Root yetkisi istemez; her şey kullan
 ./kur.sh --kaldir
 ```
 
-## Kullanım
+Kısayol kaldırılır ve menü kaydı silinir. Ayarlar `~/.config/Oktobus/GorevYoneticisi.conf` dosyasında kalır.
+
+### Kullanım
 
 ```bash
-./gorev-yoneticisi            # uygulamayı başlat
-./gorev-yoneticisi --surum    # sürümü göster
+./gorev-yoneticisi
 ```
 
-### Klavye kısayolları
+```bash
+./gorev-yoneticisi --surum
+```
 
-| Kısayol | Eylem |
+| Kısayol | İşlev |
 | --- | --- |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> | Görev Yöneticisi'ni aç / öne getir |
-| <kbd>Ctrl</kbd> + <kbd>F</kbd> | Aramaya git |
-| <kbd>Ctrl</kbd> + <kbd>1</kbd> … <kbd>6</kbd> | Sayfalar arasında geçiş |
-| <kbd>Delete</kbd> | Seçili görevi sonlandır |
-| <kbd>F5</kbd> | Hemen yenile |
-| <kbd>Esc</kbd> | Aramayı temizle |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> | Uygulamayı açar veya açık pencereyi öne getirir (`kur.sh` sonrası, KDE Plasma) |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> | Arama kutusuna geçer |
+| <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>Ctrl</kbd>+<kbd>6</kbd> | Sayfalar arasında geçiş yapar |
+| <kbd>Delete</kbd> | İşlemler ve Ayrıntılar sayfasında seçili görevi sonlandırır |
+| <kbd>F5</kbd> | Verileri hemen yeniler |
+| <kbd>Esc</kbd> | Arama kutusunu temizler |
 
-> **İpucu:** CPU grafiğine sağ tıklayıp **Grafiği değiştir → Mantıksal işlemciler**
-> seçerek her çekirdeği ayrı görebilirsiniz.
+CPU grafiğine sağ tıklayıp **Grafiği değiştir → Mantıksal işlemciler** seçildiğinde her mantıksal işlemci ayrı grafikte gösterilir.
 
 ## Nasıl çalışır
 
-Görev Yöneticisi veriyi doğrudan Linux çekirdeğinin sunduğu dosyalardan okur.
-Ek bir servis ya da arka plan programı çalıştırmaz.
-
-| Kaynak | Veri |
+| Kaynak | Okunan veri |
 | --- | --- |
-| `/proc/stat`, `/sys/devices/system/cpu` | CPU kullanımı, hız, önbellek |
+| `/proc/stat`, `/sys/devices/system/cpu` | CPU kullanımı, hız, önbellek bilgisi |
+| `/proc/loadavg`, `/proc/sys/fs/file-nr`, `/proc/uptime` | İş parçacığı ve tanıtıcı sayıları, çalışma süresi |
 | `/proc/meminfo` | Bellek ve takas alanı |
-| `/proc/diskstats`, `/sys/block` | Disk etkinliği ve aktarım hızı |
-| `/proc/net/dev`, `/sys/class/net` | Ağ trafiği |
-| `/sys/class/drm/card*/device` | AMD GPU kullanımı ve belleği (`amdgpu`) |
+| `/proc/diskstats`, `/sys/block`, `/proc/mounts` | Disk etkinliği, aktarım hızı, bağlama noktaları |
+| `/proc/net/dev`, `/sys/class/net`, `/proc/net/wireless` | Ağ trafiği, bağdaştırıcı ve sinyal bilgisi |
+| `/sys/class/drm/card*/device` | AMD GPU kullanımı ve belleği (`amdgpu` sürücüsü) |
 | `nvidia-smi` | NVIDIA GPU verileri |
-| `/sys/class/hwmon` | CPU ve GPU sıcaklıkları |
-| `/proc/[pid]/*` | İşlem başına CPU, bellek, disk |
+| `/sys/class/hwmon` | CPU ve GPU sıcaklığı, GPU saat hızı ve güç |
+| `/proc/[pid]/stat`, `statm`, `io`, `cmdline` | İşlem başına CPU, bellek, disk ve komut satırı |
+| `wmctrl -lp` | Penceresi olan işlemler |
+| `systemctl` veya `service --status-all` | Hizmet listesi |
 
-### Proje yapısı
+İşlem başına bellek değeri, yerleşik bellekten (RSS) paylaşılan sayfalar çıkarılarak hesaplanır.
+
+## Proje yapısı
 
 ```
+gorev-yoneticisi              Başlatıcı betik
+kur.sh                        Menü kaydı ve kısayol kurulumu
 gorev_yoneticisi/
-├── ana.py          # Ana pencere, gezinti, tek örnek kontrolü
-├── veri.py         # /proc ve /sys okuyucuları
-├── performans.py   # Performans sayfası ve kaynak panelleri
-├── islemler.py     # İşlemler ve Ayrıntılar sayfaları
-├── sayfalar.py     # Başlangıç, Hizmetler, Ayarlar
-├── grafik.py       # Kayan grafikler ve çizilmiş simgeler
-├── tema.py         # Koyu ve açık tema
-└── bicim.py        # Türkçe sayı ve birim biçimlendirme
+├── ana.py                    Ana pencere, gezinti, tek örnek denetimi
+├── veri.py                   /proc ve /sys okuyucuları
+├── performans.py             Performans sayfası
+├── islemler.py               İşlemler ve Ayrıntılar sayfaları
+├── sayfalar.py               Başlangıç uygulamaları, Hizmetler, Ayarlar
+├── grafik.py                 Grafik bileşenleri ve çizilmiş simgeler
+├── tema.py                   Koyu ve açık tema
+└── bicim.py                  Sayı ve birim biçimlendirme
 araclar/
-├── kisayol.py          # KDE kısayolunu bağlar / kaldırır
-└── ekran_goruntusu.py  # README görsellerini üretir (kişisel bilgileri maskeler)
+├── kisayol.py                KDE kısayolunu bağlar veya kaldırır
+└── ekran_goruntusu.py        README görsellerini üretir
+assets/gorev-yoneticisi.svg   Uygulama simgesi
+docs/                         Tanıtım görseli ve ekran görüntüleri
 ```
 
-## Uyumluluk
+## Geliştirme
 
-| | Durum |
-| --- | --- |
-| KDE Plasma 5 (X11) | ✅ Tam destek, Ctrl+Shift+Esc dahil |
-| Diğer masaüstleri (GNOME, XFCE…) | ✅ Uygulama çalışır, kısayolu elle atamanız gerekir |
-| Wayland | ⚠️ Denenmedi; pencereli uygulama tespiti X11 (`wmctrl`) gerektirir |
-| AMD GPU | ✅ `amdgpu` sürücüsü |
-| NVIDIA GPU | ✅ Kapalı kaynak sürücü ve `nvidia-smi` ile |
-| Intel GPU | ⚠️ Yalnızca bellek bilgisi; kullanım oranı çekirdek tarafından sunulmuyor |
-| systemd / SysVinit | ✅ İkisi de |
+Uygulama derleme adımı olmadan, depo klasöründen çalıştırılır:
 
-## Yol haritası
+```bash
+./gorev-yoneticisi
+```
 
-- [ ] İşlem başına GPU kullanımı (`fdinfo` üzerinden)
-- [ ] İşlem başına ağ kullanımı
-- [ ] Uygulama geçmişi sayfası
-- [ ] Kullanıcılar sayfası
-- [ ] Debian paketi (`.deb`) ve Flatpak
-- [ ] İngilizce arayüz
+Sözdizimi denetimi için:
 
-## Katkı
+```bash
+python3 -m py_compile gorev_yoneticisi/*.py araclar/*.py
+```
 
-Hata bildirimleri ve öneriler için bir [issue](../../issues) açabilirsiniz.
-Kod katkısı için:
+README görsellerini yeniden üretmek için:
 
-1. Depoyu çatallayın (fork)
-2. Yeni bir dal açın: `git switch -c ozellik-adi`
-3. Değişikliklerinizi kaydedin ve dalı gönderin
-4. Bir pull request açın
+```bash
+python3 araclar/ekran_goruntusu.py
+```
 
-README görsellerini yenilemek için `python3 araclar/ekran_goruntusu.py` komutunu
-çalıştırın. Betik Wi-Fi adı, IP adresleri, kullanıcı adı ve pencere başlıklarını
-görüntülere girmeden önce gizler.
+Betik, uygulamayı açar, grafiklerin dolması için yaklaşık 50 saniye bekler ve görüntüleri `docs/` klasörüne kaydeder. Wi-Fi ağ adı, IP adresleri, kullanıcı adı, ev dizini yolları ve pencere başlıkları kaydedilmeden önce değiştirilir. Görüntüde yer almaması istenen işlemler `GIZLE` ortam değişkeniyle virgülle ayrılarak verilebilir.
 
-## Lisans
+## Sınırlamalar
 
-Telif © 2026 [Oktobus](https://github.com/Oktobus). [GNU GPL v3](LICENSE) ya da sonraki
-bir sürümü ile lisanslanmıştır, [ek atıf şartıyla](ATIF.md).
+- Uygulama yalnızca Debian 12, KDE Plasma 5.27 ve X11 oturumunda denenmiştir.
+- Kısayol kurulumu yalnızca KDE Plasma için yapılır. Diğer masaüstü ortamlarında kısayol, ortamın kendi ayarlarından elle atanmalıdır.
+- Penceresi olan işlemlerin tespiti `wmctrl` aracına, dolayısıyla X11'e dayanır. Wayland oturumunda denenmemiştir.
+- NVIDIA desteği `nvidia-smi` çıktısına dayanır ve NVIDIA donanımında denenmemiştir. Intel GPU'larda kullanım oranı okunmaz.
+- İşlem başına GPU ve ağ kullanımı gösterilmez.
+- Disk sütunu `/proc/[pid]/io` dosyasından okunur. Root yetkisi olmadan bu dosya yalnızca kullanıcının kendi işlemleri için okunabilir; diğer işlemlerde değer 0 görünür.
+- Başka kullanıcılara ait işlemleri sonlandırmak ve hizmetleri yönetmek yetki ister; uygulama bu durumlarda `pkexec` veya polkit üzerinden parola sorar.
+- Arayüz yalnızca Türkçedir.
 
-Kısaca:
+### Ticari markalar
 
-- ✅ Kullanabilir, değiştirebilir, ticari amaçla bile dağıtabilirsiniz.
-- 🔓 Türettiğiniz çalışmayı da **GPL-3.0 ile açık kaynak** olarak yayınlamalısınız.
-- 🏷️ **Oktobus'u kaynak göstermeli** ve bu depoya bağlantı vermelisiniz
-  (ayrıntılar [ATIF.md](ATIF.md) dosyasında).
-
-### Ticari marka notu
-
-Bu proje bağımsız bir açık kaynak projesidir; Microsoft ile bağlantılı değildir,
-Microsoft tarafından desteklenmez ya da onaylanmaz. Windows ve Windows 11, Microsoft
-Corporation'ın ticari markalarıdır ve burada yalnızca arayüzün hangi tasarımdan
-esinlendiğini anlatmak için anılmıştır. Projede Microsoft'a ait kod, simge, logo, yazı
-tipi ya da görsel kullanılmamıştır; tüm kod ve simgeler sıfırdan yazılmıştır.
+Bu proje Microsoft ile bağlantılı değildir ve Microsoft tarafından desteklenmez. Windows ve Windows 11, Microsoft Corporation'ın ticari markalarıdır; burada yalnızca arayüzün esinlendiği tasarımı belirtmek için anılmıştır. Projede Microsoft'a ait kod, simge, logo, yazı tipi veya görsel kullanılmamıştır.
 
 ---
 
-<div align="center">
+## Katkı
 
-### English
+Hata bildirimi ve öneriler için issue açabilirsiniz. Pull request göndermeden önce değişikliği kısaca bir issue'da yazmanız iyi olur.
 
-**Görev Yöneticisi** is a Windows 11 style task manager for Linux (KDE Plasma),
-written in Python and PyQt5, licensed under GPL-3.0-or-later with an attribution
-requirement ([ATIF.md](ATIF.md)). Not affiliated with Microsoft. It shows processes with heat-map coloring and live
-CPU, memory, disk, network and GPU (AMD and NVIDIA) graphs, and binds itself to
-<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd>. The interface is in Turkish.
+## Lisans
 
-Projeyi beğendiyseniz ⭐ vermeyi unutmayın!
+Proje [GNU GPL v3 veya sonrası](LICENSE) (GPL-3.0-or-later) lisansıyla yayınlanmıştır. Telif hakkı © 2026 Oktobus. Kısaca:
 
-</div>
+- Kişisel veya ticari amaçla kullanabilir, değiştirebilir ve dağıtabilirsiniz.
+- Kaynak göstermeniz gerekir: telif bildirimini ve [`NOTICE`](NOTICE) dosyasını koruyun, özgün yazara ve bu depoya atıf yapın.
+- Değiştirdiğiniz sürümü dağıtıyorsanız, değiştirilmiş hâlin tam kaynak kodunu aynı lisansla (GPL-3.0-or-later) sunmanız ve sürümün değiştirildiğini belirtmeniz gerekir.
+- Yazılımı değiştirmeden ya da yalnızca kendi kullanımınız için değiştirerek çalıştırıyorsanız bir şey yayınlamanız gerekmez.
+
+Ek şartlar ve bağımlılıklar için [`NOTICE`](NOTICE) dosyasına bakın.
+
+Atıf örneği: *"Görev Yöneticisi tabanlıdır, © Oktobus, https://github.com/Oktobus/gorev-yoneticisi (GPL-3.0)"*
+
+Bu bölüm yalnızca bir özettir. Bağlayıcı metin, [`LICENSE`](LICENSE) dosyasındaki GNU GPL v3 metni ve [`NOTICE`](NOTICE) dosyasındaki ek şartlardır.
