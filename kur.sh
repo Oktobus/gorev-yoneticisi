@@ -1,0 +1,43 @@
+#!/bin/sh
+# Görev Yöneticisi'ni kullanıcı için kurar ve Ctrl+Shift+Esc kısayolunu bağlar.
+# Kaldırmak için: ./kur.sh --kaldir
+set -e
+
+DIZIN="$(cd "$(dirname "$0")" && pwd)"
+UYGULAMALAR="$HOME/.local/share/applications"
+MASAUSTU="$UYGULAMALAR/gorev-yoneticisi.desktop"
+
+if [ "$1" = "--kaldir" ]; then
+    python3 "$DIZIN/araclar/kisayol.py" kaldir || true
+    rm -f "$MASAUSTU"
+    kbuildsycoca5 >/dev/null 2>&1 || true
+    echo "Görev Yöneticisi kaldırıldı."
+    exit 0
+fi
+
+if ! python3 -c "import PyQt5" 2>/dev/null; then
+    echo "PyQt5 gerekli: sudo apt install python3-pyqt5"
+    exit 1
+fi
+command -v wmctrl >/dev/null || echo "Not: 'wmctrl' kurulu değilse Uygulamalar grubu boş kalır (sudo apt install wmctrl)."
+
+chmod +x "$DIZIN/gorev-yoneticisi"
+mkdir -p "$UYGULAMALAR"
+cat > "$MASAUSTU" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Görev Yöneticisi
+GenericName=Görev Yöneticisi
+Comment=İşlemleri ve sistem performansını izleyin
+Exec="$DIZIN/gorev-yoneticisi"
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=görev;işlem;cpu;bellek;gpu;performans;task;manager;
+StartupNotify=true
+StartupWMClass=gorev-yoneticisi
+EOF
+kbuildsycoca5 >/dev/null 2>&1 || true
+
+python3 "$DIZIN/araclar/kisayol.py" bagla
+echo "Kurulum tamam. Ctrl+Shift+Esc ile açabilirsiniz."
