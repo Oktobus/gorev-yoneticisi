@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve ATIF.md dosyalarına bakın.
+# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve NOTICE dosyalarına bakın.
 """Başlangıç uygulamaları, Hizmetler ve Ayarlar sayfaları."""
 
 import configparser

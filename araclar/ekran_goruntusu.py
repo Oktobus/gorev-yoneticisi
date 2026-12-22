@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve ATIF.md dosyalarına bakın.
+# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve NOTICE dosyalarına bakın.
 """README için ekran görüntülerini ve tanıtım görselini üretir.
 
 Kişisel bilgiler (Wi-Fi adı, IP adresleri, pencere başlıkları, kullanıcı adı,
@@ -126,13 +126,13 @@ def tanitim_gorseli(cikti):
     p.setFont(f)
     p.setPen(QColor(255, 255, 255, 215))
     p.drawText(QRectF(82, 318, 500, 140), Qt.AlignLeft | Qt.TextWordWrap,
-               "Linux için Windows 11 tarzı görev yöneticisi. CPU, bellek, disk, ağ ve GPU "
-               "tek bakışta.")
+               "Linux için işlem ve sistem kaynağı izleme uygulaması: CPU, bellek, disk, "
+               "ağ ve GPU.")
     # etiketler
     f.setPixelSize(20)
     p.setFont(f)
     x = 82
-    for etiket in ("KDE Plasma", "Python", "PyQt5", "AMD · NVIDIA"):
+    for etiket in ("KDE Plasma", "Python", "PyQt5", "GPL-3.0"):
         w = p.fontMetrics().horizontalAdvance(etiket) + 32
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(255, 255, 255, 30))
