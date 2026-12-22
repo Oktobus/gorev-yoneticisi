@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve ATIF.md dosyalarına bakın.
 """Windows 11 Görev Yöneticisi'ne benzeyen açık ve koyu renk temaları."""
 
 from PyQt5.QtGui import QColor

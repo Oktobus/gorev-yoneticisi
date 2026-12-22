@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Telif © 2026 Oktobus — ayrıntılar için LICENSE ve ATIF.md dosyalarına bakın.
 """Ana pencere: gezinti çubuğu, arama kutusu ve sayfalar."""
 
 import os
@@ -13,7 +15,7 @@ from PyQt5.QtWidgets import (QApplication, QCheckBox, QDialog, QDialogButtonBox,
                              QPushButton, QShortcut, QStackedWidget, QVBoxLayout,
                              QWidget)
 
-from . import veri
+from . import __version__, veri
 from .grafik import simge
 from .islemler import AyrintilarSayfasi, IslemlerSayfasi
 from .performans import PerformansSayfasi
@@ -21,6 +23,8 @@ from .sayfalar import AyarlarSayfasi, BaslangicSayfasi, HizmetlerSayfasi
 from .tema import tema, tema_ayarla
 
 SUNUCU_ADI = f"gorev-yoneticisi-{os.getuid()}"
+SIMGE_YOLU = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "assets", "gorev-yoneticisi.svg")
 
 
 class GezintiDugmesi(QPushButton):
@@ -120,8 +124,11 @@ class AnaPencere(QMainWindow):
         self.ayarlar = QSettings("Oktobus", "GorevYoneticisi")
         tema_ayarla(self.ayarlar.value("tema", "koyu") == "koyu")
         self.setWindowTitle("Görev Yöneticisi")
-        self.setWindowIcon(QIcon.fromTheme("utilities-system-monitor",
-                                           simge("performans", QColor("#2b9ae0"), 32)))
+        ikon = QIcon(SIMGE_YOLU) if os.path.exists(SIMGE_YOLU) else QIcon()
+        if ikon.isNull():
+            ikon = QIcon.fromTheme("utilities-system-monitor",
+                                   simge("performans", QColor("#2b9ae0"), 32))
+        self.setWindowIcon(ikon)
         self.resize(QSize(1120, 740))
         self.setMinimumSize(760, 500)
 
@@ -361,11 +368,19 @@ class AnaPencere(QMainWindow):
 
 
 def calistir():
+    if any(x in ("--surum", "--version", "-v") for x in sys.argv[1:]):
+        print(f"Görev Yöneticisi {__version__}")
+        return 0
+    if any(x in ("--yardim", "--help", "-h") for x in sys.argv[1:]):
+        print("Kullanım: gorev-yoneticisi [--surum] [--yardim]\n"
+              "Windows 11 tarzı görev yöneticisi. Zaten açıksa pencereyi öne getirir.")
+        return 0
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
     uyg = QApplication(sys.argv)
     uyg.setApplicationName("Görev Yöneticisi")
     uyg.setOrganizationName("Oktobus")
+    uyg.setApplicationVersion(__version__)
     uyg.setDesktopFileName("gorev-yoneticisi")
     uyg.setStyle("Fusion")
 
