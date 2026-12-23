@@ -3,15 +3,17 @@
 # Telif © 2026 Oktobus
 # Görev Yöneticisi'ni kullanıcı için kurar ve Ctrl+Shift+Esc kısayolunu bağlar.
 # Kaldırmak için: ./kur.sh --kaldir
+# Oturum açılışında arka planda başlatmadan kurmak için: ./kur.sh --otobaslatma-yok
 set -e
 
 DIZIN="$(cd "$(dirname "$0")" && pwd)"
 UYGULAMALAR="$HOME/.local/share/applications"
 MASAUSTU="$UYGULAMALAR/gorev-yoneticisi.desktop"
+OTOBASLAT="$HOME/.config/autostart/gorev-yoneticisi.desktop"
 
 if [ "$1" = "--kaldir" ]; then
     python3 "$DIZIN/araclar/kisayol.py" kaldir || true
-    rm -f "$MASAUSTU"
+    rm -f "$MASAUSTU" "$OTOBASLAT"
     kbuildsycoca5 >/dev/null 2>&1 || true
     echo "Görev Yöneticisi kaldırıldı."
     exit 0
@@ -36,10 +38,27 @@ Icon=$DIZIN/assets/gorev-yoneticisi.svg
 Terminal=false
 Categories=System;Monitor;
 Keywords=görev;işlem;cpu;bellek;gpu;performans;task;manager;
-StartupNotify=true
+StartupNotify=false
 StartupWMClass=gorev-yoneticisi
 EOF
 kbuildsycoca5 >/dev/null 2>&1 || true
+
+# Oturum açılınca pencere göstermeden arka planda başlar; Ctrl+Shift+Esc anında açar.
+if [ "$1" = "--otobaslatma-yok" ]; then
+    rm -f "$OTOBASLAT"
+else
+    mkdir -p "$(dirname "$OTOBASLAT")"
+    cat > "$OTOBASLAT" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Görev Yöneticisi (arka plan)
+Exec="$DIZIN/gorev-yoneticisi" --arka-plan
+Icon=$DIZIN/assets/gorev-yoneticisi.svg
+Terminal=false
+NoDisplay=true
+X-KDE-autostart-phase=2
+EOF
+fi
 
 python3 "$DIZIN/araclar/kisayol.py" bagla
 echo "Kurulum tamam. Ctrl+Shift+Esc ile açabilirsiniz."

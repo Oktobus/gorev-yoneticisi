@@ -47,9 +47,11 @@ Grafikler son 60 saniyeyi gösterir. Performans verileri, sayfa açık olmasa da
 - **Başlangıç uygulamaları:** `~/.config/autostart` ve `/etc/xdg/autostart` içindeki girdileri listeler; girdiler etkinleştirilebilir veya devre dışı bırakılabilir. Değişiklik yalnızca kullanıcının kendi `autostart` klasörüne yazılır.
 - **Ayrıntılar:** tüm işlemlerin düz listesi; kullanıcı adı, iş parçacığı sayısı ve komut satırı sütunları. Sağ tık menüsünden öncelik ayarlanabilir ve işlem ağacı sonlandırılabilir.
 - **Hizmetler:** systemd veya SysVinit hizmetlerini listeler; hizmetler başlatılabilir, durdurulabilir veya yeniden başlatılabilir.
-- **Ayarlar:** koyu veya açık tema, güncelleme hızı (0,5 sn, 1 sn, 4 sn veya duraklatılmış), varsayılan başlangıç sayfası, her zaman üstte.
+- **Ayarlar:** koyu veya açık tema, güncelleme hızı (0,5 sn, 1 sn, 4 sn veya duraklatılmış), varsayılan başlangıç sayfası, her zaman üstte, kapatınca arka planda kalma.
 
-Uygulama zaten açıksa yeniden başlatıldığında yeni bir pencere açılmaz; mevcut pencere öne getirilir.
+Uygulama tek örnek çalışır. Zaten çalışıyorken yeniden başlatılırsa yeni pencere açılmaz: pencere gizliyse ya da arkadaysa öne gelir, zaten öndeyse gizlenir. Bu yüzden <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> aynı zamanda aç/kapat tuşudur.
+
+Pencere kapatıldığında süreç varsayılan olarak arka planda kalır. Bir sonraki açılış PyQt5 yeniden yüklenmeden, yaklaşık 10–40 ms içinde olur. Gizliyken işlem listesi güncellenmez, yalnızca performans grafiklerinin geçmişi tutulur. Tamamen çıkmak için <kbd>Ctrl</kbd>+<kbd>Q</kbd> kullanılır. Bu davranış **Ayarlar → Kapatınca arka planda kal** seçeneğiyle kapatılabilir.
 
 ## Ekran görüntüleri
 
@@ -112,7 +114,8 @@ cd gorev-yoneticisi
 `kur.sh` şunları yapar:
 
 1. `~/.local/share/applications/gorev-yoneticisi.desktop` dosyasını oluşturur; uygulama menüde görünür.
-2. KDE'nin kısayol servisine (`kglobalaccel`) D-Bus üzerinden bağlanır ve <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> kısayolunu bu menü kaydına atar.
+2. `~/.config/autostart/gorev-yoneticisi.desktop` dosyasını oluşturur; uygulama oturum açılışında pencere göstermeden (`--arka-plan`) başlar, böylece kısayola ilk basış da anında açılır. İstenmiyorsa `./kur.sh --otobaslatma-yok` ile kurulur.
+3. KDE'nin kısayol servisine (`kglobalaccel`) D-Bus üzerinden bağlanır ve <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> kısayolunu bu menü kaydına atar.
 
 Betik root yetkisi istemez ve kullanıcı dizini dışında bir dosyaya yazmaz. Uygulama depo klasöründen çalıştığı için klasör taşınırsa `./kur.sh` yeniden çalıştırılmalıdır.
 
@@ -122,7 +125,7 @@ Betik root yetkisi istemez ve kullanıcı dizini dışında bir dosyaya yazmaz. 
 ./kur.sh --kaldir
 ```
 
-Kısayol kaldırılır ve menü kaydı silinir. Ayarlar `~/.config/Oktobus/GorevYoneticisi.conf` dosyasında kalır.
+Kısayol kaldırılır, menü kaydı ve otomatik başlatma girdisi silinir. Ayarlar `~/.config/Oktobus/GorevYoneticisi.conf` dosyasında kalır.
 
 ### Kullanım
 
@@ -134,9 +137,16 @@ Kısayol kaldırılır ve menü kaydı silinir. Ayarlar `~/.config/Oktobus/Gorev
 ./gorev-yoneticisi --surum
 ```
 
+| Seçenek | İşlev |
+| --- | --- |
+| *(seçeneksiz)* | Çalışmıyorsa başlatır; çalışıyorsa pencereyi açar ya da gizler |
+| `--goster` | Pencereyi her durumda öne getirir |
+| `--arka-plan` | Pencere göstermeden arka planda başlatır |
+
 | Kısayol | İşlev |
 | --- | --- |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> | Uygulamayı açar veya açık pencereyi öne getirir (`kur.sh` sonrası, KDE Plasma) |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd> | Pencereyi açar; öndeyse gizler (`kur.sh` sonrası, KDE Plasma; soldaki ve sağdaki tuşlarla) |
+| <kbd>Ctrl</kbd>+<kbd>Q</kbd> | Uygulamadan tamamen çıkar |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> | Arama kutusuna geçer |
 | <kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>Ctrl</kbd>+<kbd>6</kbd> | Sayfalar arasında geçiş yapar |
 | <kbd>Delete</kbd> | İşlemler ve Ayrıntılar sayfasında seçili görevi sonlandırır |
@@ -169,7 +179,8 @@ CPU grafiğine sağ tıklayıp **Grafiği değiştir → Mantıksal işlemciler*
 gorev-yoneticisi              Başlatıcı betik
 kur.sh                        Menü kaydı ve kısayol kurulumu
 gorev_yoneticisi/
-├── ana.py                    Ana pencere, gezinti, tek örnek denetimi
+├── ana.py                    Ana pencere, gezinti, tek örnek ve aç/kapat denetimi
+├── x11.py                    Etkin pencereyi X11'den okur
 ├── veri.py                   /proc ve /sys okuyucuları
 ├── performans.py             Performans sayfası
 ├── islemler.py               İşlemler ve Ayrıntılar sayfaları
@@ -210,6 +221,7 @@ Betik, uygulamayı açar, grafiklerin dolması için yaklaşık 50 saniye bekler
 
 - Uygulama yalnızca Debian 12, KDE Plasma 5.27 ve X11 oturumunda denenmiştir.
 - Kısayol kurulumu yalnızca KDE Plasma için yapılır. Diğer masaüstü ortamlarında kısayol, ortamın kendi ayarlarından elle atanmalıdır.
+- Sağdaki <kbd>Ctrl</kbd> ve <kbd>Shift</kbd> tuşları klavye ayarlarında düzen değiştirmeye atanmışsa (`grp:rctrl_rshift_toggle`) kısayol sağ tuşlarla çalışmaz. Debian bu seçeneği bazı kurulumlarda `/etc/default/keyboard` dosyasında varsayılan olarak açar. `kur.sh` bu durumda uyarı verir. Seçenek **Sistem Ayarları → Giriş Aygıtları → Klavye → Gelişmiş** bölümünden kaldırılabilir.
 - Penceresi olan işlemlerin tespiti `wmctrl` aracına, dolayısıyla X11'e dayanır. Wayland oturumunda denenmemiştir.
 - NVIDIA desteği `nvidia-smi` çıktısına dayanır ve NVIDIA donanımında denenmemiştir. Intel GPU'larda kullanım oranı okunmaz.
 - İşlem başına GPU ve ağ kullanımı gösterilmez.

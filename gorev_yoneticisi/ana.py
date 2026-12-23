@@ -6,16 +6,18 @@ import os
 import shlex
 import subprocess
 import sys
+import time
 
-from PyQt5.QtCore import QSettings, QSize, Qt, QTimer
-from PyQt5.QtGui import QColor, QFont, QIcon, QKeySequence, QPainter, QPalette
+from PyQt5.QtCore import QEvent, QSettings, QSize, Qt, QTimer
+from PyQt5.QtGui import (QColor, QFont, QGuiApplication, QIcon, QKeySequence, QPainter,
+                         QPalette)
 from PyQt5.QtNetwork import QLocalServer, QLocalSocket
 from PyQt5.QtWidgets import (QApplication, QCheckBox, QDialog, QDialogButtonBox,
                              QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
                              QPushButton, QShortcut, QStackedWidget, QVBoxLayout,
                              QWidget)
 
-from . import __version__, veri
+from . import __version__, veri, x11
 from .grafik import simge
 from .islemler import AyrintilarSayfasi, IslemlerSayfasi
 from .performans import PerformansSayfasi
@@ -121,6 +123,8 @@ class AnaPencere(QMainWindow):
 
     def __init__(self):
         super().__init__()
+        self.cikiliyor = False
+        self._odak_kaybi = 0.0
         self.ayarlar = QSettings("Oktobus", "GorevYoneticisi")
         tema_ayarla(self.ayarlar.value("tema", "koyu") == "koyu")
         self.setWindowTitle("Görev Yöneticisi")
@@ -228,6 +232,7 @@ class AnaPencere(QMainWindow):
         QShortcut(QKeySequence("F5"), self, self.tik)
         QShortcut(QKeySequence("Delete"), self, self._sil_kisayolu)
         QShortcut(QKeySequence("Escape"), self, self._kacis)
+        QShortcut(QKeySequence("Ctrl+Q"), self, self.cik)
         for i in range(6):
             QShortcut(QKeySequence(f"Ctrl+{i + 1}"), self, lambda i=i: self.sayfa_sec(i))
 
@@ -301,8 +306,10 @@ class AnaPencere(QMainWindow):
             self.zamanlayici.start(ms)
 
     def ustte_ayarla(self, acik):
+        gorunur = self.isVisible()
         self.setWindowFlag(Qt.WindowStaysOnTopHint, acik)
-        self.show()
+        if gorunur:
+            self.show()
 
     def tema_degistir(self, ad):
         tema_ayarla(ad == "koyu")
@@ -357,14 +364,62 @@ class AnaPencere(QMainWindow):
                 self.hizmetler.yenile()
 
     def goster(self):
+        gizliydi = not self.isVisible()
         self.setWindowState((self.windowState() & ~Qt.WindowMinimized) | Qt.WindowActive)
         self.show()
         self.raise_()
         self.activateWindow()
+        if gizliydi:
+            self.tik()
+
+    def gizle(self):
+        self.ayarlar.setValue("geometri", self.saveGeometry())
+        self.hide()
+
+    def one_cikmis(self):
+        """Pencere görünür ve odaktaysa True.
+
+        Genel kısayol tuşu yakalarken pencere odağı kısa süreliğine kaybedebilir; bu yüzden
+        son yarım saniye içinde odağı kaybetmiş olmak da öndeymiş sayılır."""
+        if not self.isVisible() or self.isMinimized():
+            return False
+        if QGuiApplication.platformName() == "xcb":
+            etkin = x11.etkin_pencere()
+            if etkin is not None:
+                return etkin == int(self.winId())
+        return self.isActiveWindow() or time.monotonic() - self._odak_kaybi < 0.5
+
+    def gecis(self):
+        if self.one_cikmis():
+            self.gizle()
+        else:
+            self.goster()
+
+    def ileti(self, veri_):
+        for komut in bytes(veri_).decode(errors="ignore").split():
+            if komut == "gecis":
+                self.gecis()
+            elif komut == "goster":
+                self.goster()
+
+    def changeEvent(self, e):
+        if e.type() == QEvent.ActivationChange and not self.isActiveWindow():
+            self._odak_kaybi = time.monotonic()
+        super().changeEvent(e)
+
+    def cik(self):
+        self.cikiliyor = True
+        self.close()
 
     def closeEvent(self, e):
         self.ayarlar.setValue("geometri", self.saveGeometry())
+        if not self.cikiliyor and self.ayarlar.value("arka_plan", "true") == "true":
+            # Süreç arka planda kalır; bir sonraki açılış anında olur.
+            e.ignore()
+            self.hide()
+            return
         super().closeEvent(e)
+        QApplication.instance().quit()
 
 
 def calistir():
@@ -373,11 +428,16 @@ def calistir():
         return 0
     if any(x in ("--yardim", "--help", "-h") for x in sys.argv[1:]):
         print("Kullanım: gorev-yoneticisi [--surum] [--yardim]\n"
-              "Windows 11 tarzı görev yöneticisi. Zaten açıksa pencereyi öne getirir.")
+              "Windows 11 tarzı görev yöneticisi. Zaten açıksa pencereyi açar ya da gizler.\n"
+              "  --arka-plan  pencereyi göstermeden arka planda başlat\n"
+              "  --goster     pencereyi her durumda öne getir")
         return 0
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+    # Oturum kapanırken kapatma olayı yok sayılırsa çıkış engellenmesin.
+    QGuiApplication.setFallbackSessionManagementEnabled(False)
     uyg = QApplication(sys.argv)
+    uyg.setQuitOnLastWindowClosed(False)
     uyg.setApplicationName("Görev Yöneticisi")
     uyg.setOrganizationName("Oktobus")
     uyg.setApplicationVersion(__version__)
@@ -385,15 +445,18 @@ def calistir():
     uyg.setStyle("Fusion")
 
     # Tek örnek: zaten açıksa var olan pencereyi öne getir
+    arka_plan = "--arka-plan" in sys.argv[1:]
     soket = QLocalSocket()
     soket.connectToServer(SUNUCU_ADI)
     if soket.waitForConnected(300):
-        soket.write(b"goster")
-        soket.waitForBytesWritten(300)
+        if not arka_plan:
+            soket.write(b"goster")
+            soket.waitForBytesWritten(300)
         soket.disconnectFromServer()
         return 0
 
     pencere = AnaPencere()
+    uyg.commitDataRequest.connect(lambda _: setattr(pencere, "cikiliyor", True))
     QLocalServer.removeServer(SUNUCU_ADI)
     sunucu = QLocalServer()
     sunucu.listen(SUNUCU_ADI)
@@ -401,9 +464,14 @@ def calistir():
     def baglanti():
         while sunucu.hasPendingConnections():
             s = sunucu.nextPendingConnection()
-            s.readyRead.connect(pencere.goster)
-            s.disconnected.connect(s.deleteLater)
+            # Başlatıcı iletisini yazıp hemen çıkar; iletiyi burada bekleyip okumak
+            # sinyal sırasına bağlı kayıpları önler.
+            if s.bytesAvailable() or s.waitForReadyRead(200):
+                pencere.ileti(s.readAll())
+            s.disconnectFromServer()
+            s.deleteLater()
     sunucu.newConnection.connect(baglanti)
 
-    pencere.show()
+    if not arka_plan:
+        pencere.show()
     return uyg.exec_()
